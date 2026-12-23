@@ -14,7 +14,6 @@ function makeStarMaterial(size: number, opacity = 1) {
     vertexShader: `
       uniform float uPixelRatio;
       uniform float uSize;
-      attribute vec3 color;
       varying vec3 vColor;
       void main() {
         vColor = color;
