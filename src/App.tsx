@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowUpLeft, Menu, X } from 'lucide-react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SpaceScene from './SpaceScene'
 
+gsap.registerPlugin(ScrollTrigger)
+
 const chapters = [
-  { id: 'universe', number: '01', title: 'THE UNIVERSE', subtitle: 'A place beyond imagination', copy: 'Every star is a story. Every horizon, an invitation to discover what lies beyond the known.' },
-  { id: 'deep-space', number: '02', title: 'DEEP SPACE', subtitle: 'Into the infinite', copy: 'Leave the familiar behind. Drift through the silence, where light travels and time begins to bend.' },
-  { id: 'wormhole', number: '03', title: 'THE WORMHOLE', subtitle: 'A bridge through spacetime', copy: 'What if the impossible was only a different way of looking at the universe?' },
-  { id: 'gargantua', number: '04', title: 'GARGANTUA', subtitle: 'Where light meets darkness', copy: 'At the edge of a black hole, gravity rewrites the rules and the cosmos reveals its most beautiful mystery.' },
-  { id: 'beyond-time', number: '05', title: 'BEYOND TIME', subtitle: 'The journey never ends', copy: 'The universe is not a destination. It is an endless beginning.' },
+  { id: 'universe', number: '۰۱', title: 'جهان هستی', subtitle: 'آغاز یک بی‌کرانگی', copy: 'هر ستاره داستانی‌ست و هر افق، دعوتی برای کشف ناشناخته‌ها. ما تنها نقطه‌ای کوچک در اقیانوسی بی‌انتها هستیم.' },
+  { id: 'deep-space', number: '۰۲', title: 'اعماق فضا', subtitle: 'سکوتی به وسعت بی‌نهایت', copy: 'از مرزهای آشنا عبور کن؛ جایی که نور سفر می‌کند، غبارهای کیهانی می‌درخشند و زمان معنای دیگری پیدا می‌کند.' },
+  { id: 'wormhole', number: '۰۳', title: 'کرم‌چاله', subtitle: 'میان‌بُری در تار و پود زمان', copy: 'اگر فاصله فقط توهمی از نگاه ما باشد چه؟ شاید راهی برای عبور از میان ستاره‌ها و پیوند دادن دورترین نقطه‌های کیهان وجود داشته باشد.' },
+  { id: 'gargantua', number: '۰۴', title: 'سیاه‌چاله گارگانتوا', subtitle: 'آنجا که نور تسلیم گرانش می‌شود', copy: 'در مرز یک سیاه‌چاله، گرانش قواعد جهان را بازنویسی می‌کند؛ قرص برافزایشی می‌چرخد و نور در پیچ‌وتاب فضا خم می‌شود.' },
+  { id: 'beyond-time', number: '۰۵', title: 'فراتر از زمان', subtitle: 'پایانی در کار نیست', copy: 'جهان مقصد نیست؛ آغازی بی‌پایان است. ماجراجویی درست از جایی شروع می‌شود که خیال، مرزهایش را کنار می‌زند.' },
 ]
 
 export default function App() {
@@ -21,37 +25,57 @@ export default function App() {
     return () => window.removeEventListener('scroll', update)
   }, [])
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo('.hero-reveal', { autoAlpha: 0, y: 34 }, {
+        autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.16, ease: 'power3.out', delay: 0.25,
+      })
+      gsap.utils.toArray<HTMLElement>('.chapter-content').forEach((content) => {
+        const parts = content.querySelectorAll('.eyebrow, h2, .chapter-copy, .discover')
+        gsap.fromTo(parts, { autoAlpha: 0, y: 42 }, {
+          autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out',
+          scrollTrigger: { trigger: content, start: 'top 78%', end: 'bottom 28%', toggleActions: 'play reverse play reverse' },
+        })
+      })
+      gsap.fromTo('.footer-top, .footer-bottom', { autoAlpha: 0, y: 24 }, {
+        autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.15,
+        scrollTrigger: { trigger: '.footer', start: 'top 85%', toggleActions: 'play none none reverse' },
+      })
+    })
+    return () => ctx.revert()
+  }, [])
+
   const goTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     setMenuOpen(false)
   }
 
   return (
-    <main>
+    <main dir="rtl">
       <SpaceScene />
       <div className="grain" />
       <header className="topbar">
-        <a className="brand" href="#home" aria-label="Beyond home"><span className="brand-mark">B</span><span>BEYOND<span className="brand-dot">.</span></span></a>
-        <span className="top-note">AN IMMERSIVE SPACE EXPERIENCE</span>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+        <a className="brand" href="#home" aria-label="بازگشت به آغاز"><span className="brand-mark">B</span><span>BEYOND<span className="brand-dot">.</span></span></a>
+        <span className="top-note">سفری تعاملی در ژرفای کیهان</span>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="باز و بسته کردن منو">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? 'nav open' : 'nav'}>
           {chapters.map((chapter) => <button key={chapter.id} onClick={() => goTo(chapter.id)}>{chapter.number} <span>{chapter.title}</span></button>)}
         </nav>
       </header>
 
       <section className="hero" id="home">
-        <div className="hero-kicker"><span className="pulse" /> THE FINAL FRONTIER</div>
+        <div className="hero-kicker hero-reveal"><span className="pulse" /> آخرین مرز ناشناخته‌ها</div>
         <div className="hero-title-wrap">
-          <p className="eyebrow">A JOURNEY THROUGH SPACE</p>
-          <h1>BEY<span className="title-o">O</span>ND</h1>
-          <p className="hero-subtitle">THERE ARE NO BORDERS IN THE UNIVERSE.</p>
+          <p className="eyebrow hero-reveal">سفری میان ستارگان و زمان</p>
+          <h1 className="hero-reveal">BEY<span className="title-o">O</span>ND</h1>
+          <p className="hero-subtitle hero-reveal">در جهان بی‌کران، هیچ مرزی وجود ندارد.</p>
         </div>
         <div className="hero-bottom">
-          <span>SCROLL TO EXPLORE</span>
+          <span>برای کشف، به پایین بروید</span>
           <span className="scroll-line"><i /></span>
-          <span className="hero-coords">51° 28' 40.12&quot; N<br />SPACE / UNKNOWN</span>
+          <span className="hero-coords">۱۳٫۸ میلیارد سال<br />فضا / ناشناخته</span>
         </div>
-        <div className="hero-side">EST. 13.8 BILLION YEARS AGO</div>
+        <div className="hero-side">سفری به ژرفای بی‌نهایت</div>
       </section>
 
       {chapters.map((chapter, index) => (
@@ -59,23 +83,23 @@ export default function App() {
           <div className="chapter-index"><span>{chapter.number}</span><i /></div>
           <div className="chapter-content">
             <p className="eyebrow">{chapter.subtitle}</p>
-            <h2>{chapter.title.split(' ').map((word, i) => <span key={word + i}>{word} </span>)}</h2>
+            <h2>{chapter.title}</h2>
             <p className="chapter-copy">{chapter.copy}</p>
             <button className="discover" onClick={() => goTo(chapters[Math.min(index + 1, chapters.length - 1)].id)}>
-              {index === chapters.length - 1 ? 'KEEP LOOKING UP' : 'CONTINUE THE JOURNEY'} <ArrowUpRight size={16} />
+              {index === chapters.length - 1 ? 'همچنان به آسمان نگاه کن' : 'ادامه سفر'} <ArrowUpLeft size={16} />
             </button>
           </div>
-          <div className="chapter-meta"><span>BEYOND / {chapter.number}</span><span>0{index + 1} — 05</span></div>
+          <div className="chapter-meta"><span>BEYOND / {chapter.number}</span><span>{chapter.number} — ۰۵</span></div>
         </section>
       ))}
 
       <footer className="footer">
-        <div className="footer-top"><span className="footer-brand">BEYOND<span>.</span></span><span>THE UNIVERSE IS WAITING.</span></div>
-        <div className="footer-bottom"><span>AN EXPERIMENT IN SPACE & TIME</span><span>MADE TO GET LOST IN.</span><a href="#home">BACK TO THE BEGINNING ↑</a></div>
+        <div className="footer-top"><span className="footer-brand">BEYOND<span>.</span></span><span>کیهان در انتظار توست.</span></div>
+        <div className="footer-bottom"><span>آزمایشی در فضا و زمان</span><span>برای گم‌شدن در زیبایی</span><a href="#home">بازگشت به آغاز ↑</a></div>
       </footer>
 
       <div className="progress-track"><span style={{ transform: `scaleX(${scroll})` }} /></div>
-      <button className="back-top" onClick={() => goTo('home')} aria-label="Back to top"><ArrowDown size={15} /></button>
+      <button className="back-top" onClick={() => goTo('home')} aria-label="بازگشت به بالا"><ArrowDown size={15} /></button>
     </main>
   )
 }
