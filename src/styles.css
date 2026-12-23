@@ -46,3 +46,11 @@ body{font-family:'Vazirmatn',sans-serif}
  .chapter-meta{left:8vw;right:8vw}
  .back-top{left:15px;right:auto}
 }
+/* Progressive horror descent */
+main:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 18%,rgba(0,0,0,.65) 100%);transition:opacity 1.4s ease}
+main.fear-mid:after{opacity:.22}
+main.fear-high:after{opacity:.52;background:radial-gradient(ellipse at center,rgba(30,0,8,.06) 0%,rgba(0,0,0,.82) 100%)}
+main.fear-max:after{opacity:.78;background:radial-gradient(ellipse at 48% 46%,rgba(50,0,12,.08) 0%,rgba(0,0,0,.94) 85%)}
+main.fear-high .hero-kicker,main.fear-max .hero-kicker{color:#d18b94}
+main.fear-max .pulse{background:#ff1c43;box-shadow:0 0 25px #ff1c43}
+main.fear-max .chapter-content h2{text-shadow:0 0 35px rgba(160,0,30,.3)}
