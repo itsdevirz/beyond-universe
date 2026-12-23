@@ -51,7 +51,7 @@ export default function App() {
   }
 
   return (
-    <main dir="rtl">
+    <main dir="rtl" className={scroll > .78 ? 'fear-max' : scroll > .52 ? 'fear-high' : scroll > .25 ? 'fear-mid' : ''}>
       <SpaceScene />
       <div className="grain" />
       <header className="topbar">
