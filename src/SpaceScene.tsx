@@ -83,7 +83,7 @@ export default function SpaceScene() {
     renderer.setSize(root.clientWidth, root.clientHeight)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.35
+    renderer.toneMappingExposure = 1.2
     root.appendChild(renderer.domElement)
 
     const universe = new THREE.Group()
@@ -185,7 +185,14 @@ export default function SpaceScene() {
     const planetLight = new THREE.DirectionalLight(0xffd4ae, 3.2)
     planetLight.position.set(-4, 3, 5)
     scene.add(planetLight)
-    scene.add(new THREE.AmbientLight(0x8197c0, 0.38))
+    const ambientLight = new THREE.AmbientLight(0x8197c0, 0.38)
+    scene.add(ambientLight)
+    const dreadLight = new THREE.PointLight(0x8d1428, 0, 32, 1.8)
+    dreadLight.position.set(0, 1, -16)
+    scene.add(dreadLight)
+    const sickLight = new THREE.PointLight(0x2d665d, 0, 24, 2)
+    sickLight.position.set(-5, -2, -27)
+    scene.add(sickLight)
 
     // Gargantua: dark core, layered glowing accretion disk and orbiting dust.
     const blackHole = new THREE.Group()
@@ -226,6 +233,34 @@ export default function SpaceScene() {
     const dust = new THREE.Points(dustGeometry, makeStarMaterial(3.5, 0.8))
     blackHole.add(dust)
 
+    // Jagged monoliths emerge as the visitor descends.
+    const ruins = new THREE.Group()
+    ruins.position.set(0, -1.5, -26)
+    universe.add(ruins)
+    const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0x08090d, roughness: 1, metalness: 0.05 })
+    for (let i = 0; i < 19; i++) {
+      const height = 1.5 + Math.random() * 6
+      const stone = new THREE.Mesh(new THREE.ConeGeometry(0.35 + Math.random() * 0.8, height, 5), stoneMaterial)
+      const angle = Math.random() * Math.PI * 2
+      const radius = 4 + Math.random() * 13
+      stone.position.set(Math.cos(angle) * radius, (Math.random() - 0.5) * 5, Math.sin(angle) * radius)
+      stone.rotation.set(Math.random() * 0.25, Math.random() * Math.PI, (Math.random() - 0.5) * 0.28)
+      ruins.add(stone)
+    }
+
+    const moteCount = 1300
+    const motePositions = new Float32Array(moteCount * 3)
+    for (let i = 0; i < moteCount; i++) {
+      motePositions[i * 3] = (Math.random() - 0.5) * 34
+      motePositions[i * 3 + 1] = (Math.random() - 0.5) * 22
+      motePositions[i * 3 + 2] = -12 - Math.random() * 38
+    }
+    const moteGeometry = new THREE.BufferGeometry()
+    moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3))
+    const moteMaterial = new THREE.PointsMaterial({ color: 0x9a8b8b, size: 0.045, transparent: true, opacity: 0, depthWrite: false })
+    const motes = new THREE.Points(moteGeometry, moteMaterial)
+    universe.add(motes)
+
     const pointer = { x: 0, y: 0 }
     const onPointer = (event: PointerEvent) => {
       pointer.x = (event.clientX / window.innerWidth - 0.5) * 2
@@ -240,8 +275,12 @@ export default function SpaceScene() {
       { z: -18, x: 1.1, y: -0.1, rx: 0.02, ry: 0.3 },
       { z: -31, x: 0, y: 0.2, rx: -0.08, ry: 0.55 },
     ]
+    const descent = { value: 0 }
     const timeline = gsap.timeline({
-      scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1.4 },
+      scrollTrigger: {
+        trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1.4,
+        onUpdate: (self) => { descent.value = self.progress },
+      },
     })
     cameraPath.forEach((point, index) => {
       timeline.to(camera.position, { x: point.x, y: point.y, z: point.z, duration: 1, ease: 'none' }, index)
@@ -260,6 +299,17 @@ export default function SpaceScene() {
       blackHole.rotation.z = frame * 0.075
       ring.rotation.z = Math.sin(frame * 0.4) * 0.08
       dust.rotation.y = -frame * 0.18
+      ruins.rotation.y = Math.sin(frame * 0.13) * 0.025
+      motes.rotation.y = frame * 0.012
+      const fear = THREE.MathUtils.smoothstep(descent.value, 0.12, 1)
+      const fog = scene.fog as THREE.FogExp2
+      fog.color.set(0x03050b).lerp(new THREE.Color(0x100408), fear)
+      fog.density = 0.009 + fear * 0.024
+      ambientLight.intensity = 0.38 - fear * 0.22
+      dreadLight.intensity = fear * (1.1 + Math.sin(frame * 2.4) * 0.22)
+      sickLight.intensity = Math.max(0, fear - 0.35) * (0.8 + Math.sin(frame * 1.3) * 0.18)
+      moteMaterial.opacity = fear * 0.55
+      ;(stars.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.9 - fear * 0.62
       camera.position.x += pointer.x * 0.0007
       camera.position.y += -pointer.y * 0.00045
       renderer.render(scene, camera)
@@ -280,6 +330,8 @@ export default function SpaceScene() {
       window.removeEventListener('pointermove', onPointer)
       timeline.scrollTrigger?.kill()
       timeline.kill()
+      stoneMaterial.dispose()
+      moteMaterial.dispose()
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose()
